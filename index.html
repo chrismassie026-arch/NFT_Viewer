@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sepolia dNFT Viewer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ==================== Header ==================== -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">◈</div>
+        <h1>dNFT Viewer</h1>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge-sepolia">⬡ SEPOLIA TESTNET</span>
+        <button class="btn btn-metamask" id="mmBtn" onclick="connectMetaMask()">
+          🦊 Connect MetaMask
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Connect Section ==================== -->
+  <div class="connect-section">
+    <div class="connect-box">
+      <label>WALLET ADDRESS</label>
+      <input type="text" id="addressInput" placeholder="0x... masukkan alamat wallet" />
+      <button class="btn btn-primary" onclick="loadNFTs()">
+        ⟳ Load NFTs
+      </button>
+      <button
+        class="btn btn-primary"
+        style="margin-left:auto; background: linear-gradient(135deg, #10b981, #059669);"
+        onclick="syncAllDynamicNFTs()"
+      >
+        ⚡ Sync All
+      </button>
+      <button class="refresh-btn" onclick="loadNFTs(true)" title="Refresh">↻</button>
+    </div>
+
+    <div class="api-note">
+      <strong style="color:var(--accent3)">ℹ Konfigurasi API</strong> — Masukkan Alchemy API Key untuk jaringan Sepolia.
+      <div class="api-key-row">
+        <input type="text" class="api-key-input" id="apiKeyInput" placeholder="Alchemy API Key (contoh: demo)" value="demo" />
+        <button class="btn btn-primary" style="padding:8px 16px;font-size:13px;" onclick="saveApiKey()">Simpan Key</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">Masukkan alamat wallet dan klik Load NFTs</span>
+    </div>
+  </div>
+
+  <!-- ==================== Stats Row ==================== -->
+  <div class="stats-row" id="statsRow" style="display:none;">
+    <div class="stat-card">
+      <div class="stat-label">TOTAL NFT</div>
+      <div class="stat-value accent" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">KOLEKSI</div>
+      <div class="stat-value" id="statCollections">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">dNFT (DYNAMIC)</div>
+      <div class="stat-value" id="statDynamic">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">JARINGAN</div>
+      <div class="stat-value" style="font-size:14px;color:var(--accent3)">Sepolia</div>
+    </div>
+  </div>
+
+  <!-- ==================== Filter Bar ==================== -->
+  <div id="filterBar" class="filter-bar" style="display:none;">
+    <button class="filter-btn active" onclick="filterNFTs('all', this)">Semua</button>
+    <button class="filter-btn" onclick="filterNFTs('dynamic', this)">dNFT Only</button>
+    <button class="filter-btn" onclick="filterNFTs('image', this)">Ada Gambar</button>
+    <input
+      type="text"
+      class="search-input"
+      id="searchInput"
+      placeholder="Cari nama / collection..."
+      oninput="searchNFTs(this.value)"
+    />
+  </div>
+
+  <!-- ==================== NFT Grid ==================== -->
+  <div class="nft-grid" id="nftGrid">
+    <div class="empty-state">
+      <div class="big-icon">◈</div>
+      <h3>Belum ada NFT</h3>
+      <p>Masukkan alamat wallet Sepolia Anda di atas, lalu klik "Load NFTs" untuk menampilkan koleksi NFT Anda.</p>
+    </div>
+  </div>
+
+</div><!-- /.wrap -->
+
+<!-- ==================== Modal Detail ==================== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:11px;color:var(--text3);font-family:'Space Mono',monospace;margin-bottom:2px;" id="mCollection"></div>
+        <div style="font-size:18px;font-weight:800;" id="mName"></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="mImg" class="modal-img" src="" alt="" style="display:none;" />
+      <div
+        id="mImgPlaceholder"
+        style="width:100%;aspect-ratio:1;background:var(--surface2);border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:64px;"
+      >🖼</div>
+      <p class="modal-desc" id="mDesc"></p>
+      <div class="traits-grid" id="mTraits"></div>
+      <div class="modal-meta" id="mMeta"></div>
+      <div class="history-section" id="mHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Scripts ==================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
